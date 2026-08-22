@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dungeon Rush</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    user-select:none;
+}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    background:#07090d;
+    color:white;
+}
+
+button{
+    font-family:Arial,sans-serif;
+    cursor:pointer;
+}
+
+#startScreen{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(circle,#343b4c,#11151e 50%,#050608);
+    z-index:100;
+}
+
+.startBox{
+    width:520px;
+    max-width:90%;
+    padding:45px;
+    text-align:center;
+    background:#0d1119;
+    border:1px solid #424b5d;
+    border-radius:22px;
+    box-shadow:0 25px 100px #000;
+}
+
+.logo{
+    font-size:40px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+
+.logo span{
+    color:#d84d3c;
+}
+
+.startBox p{
+    color:#8994a6;
+}
+
+.startButton,
+.play,
+.price{
+    border:0;
+    border-radius:9px;
+    color:white;
+    font-weight:bold;
+    background:linear-gradient(135deg,#e9903d,#b9313d);
+}
+
+.startButton{
+    margin-top:20px;
+    padding:15px 70px;
+    font-size:20px;
+}
+
+#game{
+    display:none;
+    width:100%;
+    height:100%;
+}
+
+.topbar{
+    height:64px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    background:#090c12;
+    border-bottom:1px solid #293346;
+}
+
+.money{
+    padding:10px 18px;
+    border-radius:10px;
+    background:#171c27;
+    border:1px solid #4a5365;
+    color:#ffd45b;
+}
+
+.layout{
+    height:calc(100% - 64px);
+    display:flex;
+    gap:12px;
+    padding:12px;
+}
+
+.sidebar{
+    width:165px;
+    flex-shrink:0;
+    padding:10px;
+    border-radius:15px;
+    background:#0b0f16;
+    border:1px solid #2c3547;
+}
+
+.nav{
+    width:100%;
+    margin-bottom:8px;
+    padding:12px 5px;
+    border:1px solid #303a4d;
+    border-radius:9px;
+    background:#151b27;
+    color:#dce2ed;
+}
+
+.nav:hover{
+    background:#252e3e;
+}
+
+.main{
+    flex:1;
+    overflow:auto;
+    padding:15px;
+    border-radius:15px;
+    background:#0b0f16;
+    border:1px solid #2c3547;
+}
+
+.page{
+    display:none;
+}
+
+.page.active{
+    display:block;
+}
+
+.hero{
+    height:320px;
+    position:relative;
+    overflow:hidden;
+    border-radius:18px;
+    border:1px solid #424b5e;
+    background:radial-gradient(circle at 75% 30%,#553c42,#272c3d 45%,#10141c);
+}
+
+.heroText{
+    position:absolute;
+    top:45px;
+    left:35px;
+    width:55%;
+    z-index:5;
+}
+
+.heroText h1{
+    font-size:42px;
+    margin:10px 0;
+}
+
+.heroText p{
+    color:#aab3c2;
+    line-height:1.5;
+}
+
+.play{
+    padding:13px 25px;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-top:12px;
+}
+
+.stat{
+    padding:15px;
+    border-radius:12px;
+    background:#151a25;
+    border:1px solid #343e52;
+}
+
+.statTitle{
+    color:#919dae;
+}
+
+.statNumber{
+    font-size:24px;
+    font-weight:bold;
+    margin-top:7px;
+}
+
+.arena{
+    min-height:calc(100vh - 110px);
+    position:relative;
+    overflow:hidden;
+    border-radius:17px;
+    border:1px solid #444b5d;
+    background:radial-gradient(circle at center,#3c3448,#171b29 55%,#07090d);
+}
+
+.arenaTop{
+    height:58px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 16px;
+    border-bottom:1px solid #30384a;
+}
+
+.back{
+    padding:10px 16px;
+    border:1px solid #46536a;
+    border-radius:9px;
+    background:#242c3c;
+    color:white;
+}
+
+.enemyInfo{
+    text-align:center;
+    padding-top:10px;
+}
+
+.enemyName{
+    font-size:23px;
+    font-weight:bold;
+}
+
+.enemyHP{
+    margin:5px;
+    color:#ff8a8a;
+}
+
+.enemyBar{
+    width:280px;
+    max-width:70%;
+    height:11px;
+    margin:auto;
+    overflow:hidden;
+    border-radius:20px;
+    background:#292e3a;
+}
+
+.enemyFill{
+    height:100%;
+    background:linear-gradient(90deg,#e83243,#ff914f);
+}
+
+.scene{
+    height:350px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    padding:0 12%;
+}
+
+.fighter{
+    position:relative;
+    width:150px;
+    height:270px;
+    transform-origin:center bottom;
+}
+
+.fighter.attack{
+    animation:attackMove .55s ease;
+}
+
+.fighter.enemyAttack{
+    animation:enemyMove .45s ease;
+}
+
+.fighter.hit{
+    animation:hitMove .3s ease;
+}
+
+@keyframes attackMove{
+    0%{transform:translateX(0)}
+    40%{transform:translateX(85px) rotate(-5deg)}
+    65%{transform:translateX(100px) rotate(5deg)}
+    100%{transform:translateX(0)}
+}
+
+@keyframes enemyMove{
+    0%{transform:translateX(0)}
+    45%{transform:translateX(-80px)}
+    100%{transform:translateX(0)}
+}
+
+@keyframes hitMove{
+    25%{transform:translateX(15px)}
+    50%{transform:translateX(-15px)}
+    100%{transform:translateX(0)}
+}
+
+/* =========================
+   NORMAL LEON
+========================= */
+
+.character .head{
+    position:absolute;
+    left:43px;
+    top:3px;
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    background:#d69a72;
+    border:3px solid #714b3c;
+}
+
+.character .hair{
+    position:absolute;
+    z-index:5;
+    left:36px;
+    top:0;
+    width:78px;
+    height:38px;
+    border-radius:45px 45px 10px 10px;
+    background:#121212;
+}
+
+.character .body{
+    position:absolute;
+    left:28px;
+    top:67px;
+    width:94px;
+    height:125px;
+    border-radius:23px;
+    background:linear-gradient(#486c9f,#151b29);
+    border:3px solid #7185a7;
+}
+
+.character .arm{
+    position:absolute;
+    top:84px;
+    width:20px;
+    height:85px;
+    border-radius:15px;
+    background:#3d5b88;
+}
+
+.character .arm.left{
+    left:11px;
+}
+
+.character .arm.right{
+    right:9px;
+}
+
+.character .leg{
+    position:absolute;
+    top:187px;
+    width:29px;
+    height:72px;
+    border-radius:10px;
+    background:#171b25;
+}
+
+.character .leg.left{
+    left:38px;
+}
+
+.character .leg.right{
+    right:38px;
+}
+
+.character .sword{
+    position:absolute;
+    right:-35px;
+    top:58px;
+    width:10px;
+    height:150px;
+    border-radius:8px;
+    background:linear-gradient(90deg,#657384,#fff,#657384);
+    transform:rotate(32deg);
+    transform-origin:bottom;
+}
+
+.fighter.attack .sword{
+    animation:swing .55s ease;
+}
+
+@keyframes swing{
+    40%{transform:rotate(-60deg)}
+    65%{transform:rotate(82deg)}
+}
+
+/* =========================
+   WALDLÄUFER
+========================= */
+
+.character.ranger .hair{
+    background:#3b281c;
+}
+
+.character.ranger .body{
+    background:linear-gradient(#315b3c,#18251b);
+    border-color:#78976d;
+}
+
+.character.ranger .arm{
+    background:#3d7148;
+}
+
+/* =========================
+   MAGIER
+========================= */
+
+.character.mage .hair{
+    background:#281c40;
+}
+
+.character.mage .body{
+    background:linear-gradient(#68479a,#281b42);
+    border-color:#a985cf;
+}
+
+.character.mage .arm{
+    background:#65478e;
+}
+
+/* =========================
+   INFERNO
+========================= */
+
+.character.inferno .hair{
+    background:#280707;
+}
+
+.character.inferno .body{
+    background:linear-gradient(#b73527,#3b1014);
+    border-color:#e0644d;
+}
+
+.character.inferno .arm{
+    background:#8f2b24;
+}
+
+/* =====================================================
+   SCHWARZER RITTER
+   Dunkle mittelalterliche Rüstung,
+   rote/goldene Akzente und markanter Helm
+===================================================== */
+
+.character.blackKnight .head{
+    left:37px;
+    top:5px;
+    width:76px;
+    height:76px;
+    border-radius:16px 16px 27px 27px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #020202 0%,
+            #111214 20%,
+            #3b3d40 42%,
+            #08090a 62%,
+            #252629 80%,
+            #030303 100%
+        );
+
+    border:3px solid #b9993c;
+
+    box-shadow:
+        inset 0 0 0 3px #090a0b,
+        inset 0 -12px 18px rgba(0,0,0,.8),
+        0 5px 15px rgba(0,0,0,.8);
+}
+
+/* Helmkrone */
+
+.character.blackKnight .hair{
+    left:22px;
+    top:-18px;
+    width:106px;
+    height:104px;
+
+    z-index:10;
+
+    background:
+        linear-gradient(
+            90deg,
+            #020202 0%,
+            #17181a 18%,
+            #3a3b3e 33%,
+            #090a0b 50%,
+            #37383b 67%,
+            #17181a 82%,
+            #020202 100%
+        );
+
+    border:3px solid #b9993c;
+
+    clip-path:polygon(
+        0 39%,
+        4% 25%,
+        11% 16%,
+        22% 9%,
+        35% 5%,
+        44% 0,
+        50% 15%,
+        56% 0,
+        65% 5%,
+        78% 9%,
+        89% 16%,
+        96% 25%,
+        100% 39%,
+        95% 82%,
+        84% 96%,
+        67% 100%,
+        33% 100%,
+        16% 96%,
+        5% 82%
+    );
+}
+
+/* Helmspitze */
+
+.character.blackKnight .hair:before{
+    content:"";
+    position:absolute;
+    left:43px;
+    top:-12px;
+    width:18px;
+    height:32px;
+
+    background:#08090a;
+
+    border-left:3px solid #b9993c;
+    border-right:3px solid #b9993c;
+
+    transform:skewX(-8deg);
+}
+
+/* Visier */
+
+.character.blackKnight .hair:after{
+    content:"";
+    position:absolute;
+    left:15px;
+    top:52px;
+    width:76px;
+    height:15px;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #020202 0px,
+            #020202 7px,
+            #6d5b2b 8px,
+            #6d5b2b 10px
+        );
+
+    border-top:2px solid #c5a33f;
+    border-bottom:2px solid #c5a33f;
+
+    transform:skewY(-4deg);
+}
+
+/* Brust */
+
+.character.blackKnight .body{
+    left:18px;
+    top:73px;
+    width:114px;
+    height:132px;
+
+    border-radius:18px 18px 27px 27px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #020202 0%,
+            #17181a 13%,
+            #62511f 23%,
+            #951e2d 35%,
+            #26070c 50%,
+            #951e2d 65%,
+            #62511f 77%,
+            #17181a 87%,
+            #020202 100%
+        );
+
+    border:3px solid #c0a13f;
+
+    box-shadow:
+        inset 0 0 0 3px #070707,
+        inset 0 0 20px rgba(0,0,0,.8);
+}
+
+/* Goldener Mittelsteg */
+
+.character.blackKnight .body:before{
+    content:"";
+    position:absolute;
+
+    left:50%;
+    top:4px;
+
+    transform:translateX(-50%);
+
+    width:10px;
+    height:116px;
+
+    background:
+        linear-gradient(
+            #d3b34d 0 25%,
+            #8c1726 25% 70%,
+            #d3b34d 70%
+        );
+
+    box-shadow:0 0 5px rgba(0,0,0,.8);
+}
+
+/* rotes Wappen */
+
+.character.blackKnight .body:after{
+    content:"";
+
+    position:absolute;
+
+    left:34px;
+    top:8px;
+
+    width:44px;
+    height:36px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #841523,
+            #b72839,
+            #6f0e19
+        );
+
+    clip-path:polygon(
+        0 0,
+        100% 0,
+        87% 100%,
+        50% 76%,
+        13% 100%
+    );
+
+    border-bottom:2px solid #d3b34d;
+}
+
+/* Schulterplatten */
+
+.character.blackKnight .arm{
+    top:78px;
+    width:38px;
+    height:108px;
+
+    border-radius:18px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #020202,
+            #252629 35%,
+            #55565a 50%,
+            #17181a 70%,
+            #030303
+        );
+
+    border:3px solid #a98c36;
+
+    box-shadow:
+        inset 0 0 12px #000;
+}
+
+.character.blackKnight .arm.left{
+    left:-3px;
+}
+
+.character.blackKnight .arm.right{
+    right:-3px;
+}
+
+/* Rüstungshandschuhe */
+
+.character.blackKnight .arm:after{
+    content:"";
+
+    position:absolute;
+    bottom:-3px;
+    left:4px;
+
+    width:24px;
+    height:25px;
+
+    background:#090a0b;
+
+    border:2px solid #8d762e;
+
+    border-radius:7px;
+}
+
+/* Beine */
+
+.character.blackKnight .leg{
+    top:198px;
+    width:38px;
+    height:72px;
+
+    border-radius:10px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #020202,
+            #343538,
+            #08090a
+        );
+
+    border:3px solid #9c8232;
+
+    box-shadow:
+        inset 0 0 10px #000;
+}
+
+.character.blackKnight .leg.left{
+    left:29px;
+}
+
+.character.blackKnight .leg.right{
+    right:29px;
+}
+
+/* =====================================================
+   ENEMIES
+===================================================== */
+
+.enemy .head{
+    position:absolute;
+    left:43px;
+    top:3px;
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    background:#5d9957;
+    border:3px solid #315b2f;
+}
+
+.enemy .body{
+    position:absolute;
+    left:28px;
+    top:67px;
+    width:94px;
+    height:125px;
+    border-radius:25px;
+    background:#334d36;
+    border:3px solid #5e825f;
+}
+
+.enemy .arm{
+    position:absolute;
+    top:84px;
+    width:20px;
+    height:85px;
+    border-radius:15px;
+    background:#48784a;
+}
+
+.enemy .arm.left{
+    left:11px;
+}
+
+.enemy .arm.right{
+    right:9px;
+}
+
+.enemy .leg{
+    position:absolute;
+    top:187px;
+    width:29px;
+    height:72px;
+    border-radius:10px;
+    background:#171b25;
+}
+
+.enemy .leg.left{
+    left:38px;
+}
+
+.enemy .leg.right{
+    right:38px;
+}
+
+.enemyEyes{
+    position:absolute;
+    z-index:8;
+    left:52px;
+    top:27px;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:#ff4b4b;
+    box-shadow:15px 0 #ff4b4b;
+}
+
+.enemy.kobold .head{
+    background:#77715b;
+    border-color:#4a4638;
+}
+
+.enemy.kobold .body{
+    background:#4d4939;
+    border-color:#777054;
+}
+
+.enemy.king .head{
+    background:#77715b;
+    border-color:#d5ad3c;
+}
+
+.enemy.king .body{
+    background:#483c24;
+    border-color:#d5ad3c;
+}
+
+.enemy.king:before{
+    content:"";
+    position:absolute;
+    z-index:20;
+    left:37px;
+    top:-12px;
+    width:76px;
+    height:43px;
+    background:#e0b43f;
+    clip-path:polygon(
+        0 100%,0 35%,20% 60%,35% 5%,50% 60%,
+        68% 5%,82% 60%,100% 35%,100% 100%
+    );
+}
+
+.enemy.football .head{
+    background:#d0a1a1;
+    border-color:#6d3030;
+}
+
+.enemy.football .body{
+    background:#75a7d4;
+    border-color:#fff;
+}
+
+.enemy.football .body:after{
+    content:"ARG";
+    position:absolute;
+    left:25px;
+    top:50px;
+    font-size:15px;
+    font-weight:bold;
+    color:#285b91;
+}
+
+.enemy.shadow .head{
+    background:#30263f;
+    border-color:#6f3e9c;
+}
+
+.enemy.shadow .body{
+    background:#17111f;
+    border-color:#693b91;
+}
+
+.enemy.snake .head{
+    background:#4b9d4d;
+    border-color:#285e2b;
+}
+
+.enemy.snake .body{
+    left:52px;
+    width:45px;
+    background:linear-gradient(90deg,#296b31,#6eb84d,#296b31);
+    border-color:#1d5424;
+    border-radius:25px;
+}
+
+.enemy.snake .arm,
+.enemy.snake .leg{
+    display:none;
+}
+
+.enemy.carrot .head{
+    left:50px;
+    width:50px;
+    height:80px;
+    background:linear-gradient(#ff9b22,#d94817);
+    border-color:#9c3215;
+    border-radius:50%;
+}
+
+.enemy.carrot .body{
+    left:45px;
+    width:60px;
+    background:#ef711e;
+    border-color:#a73c17;
+}
+
+.enemy.carrot .body:after{
+    content:"POYRAZ";
+    position:absolute;
+    top:50px;
+    left:-12px;
+    font-size:12px;
+    font-weight:bold;
+    color:white;
+    transform:rotate(-90deg);
+}
+
+.enemy.reaper .head{
+    background:#101114;
+    border-color:#666b76;
+}
+
+.enemy.reaper .body{
+    background:#111217;
+    border-color:#555966;
+}
+
+.enemy.reaper:before{
+    content:"";
+    position:absolute;
+    z-index:20;
+    right:-45px;
+    top:25px;
+    width:120px;
+    height:12px;
+    background:#b8bcc5;
+    border:2px solid #686d77;
+    transform:rotate(-38deg);
+}
+
+.enemy.babyDragon .head{
+    background:#7d9e61;
+    border-color:#47643c;
+}
+
+.enemy.babyDragon .body{
+    background:#52703f;
+    border-color:#7da35e;
+}
+
+.enemy.dragon .head{
+    background:#8e493d;
+    border-color:#54251f;
+}
+
+.enemy.dragon .body{
+    background:#4c2522;
+    border-color:#a25b4b;
+}
+
+/* =========================
+   UI
+========================= */
+
+.controls{
+    text-align:center;
+}
+
+.action{
+    padding:13px 24px;
+    margin:4px;
+    border:1px solid #4b5870;
+    border-radius:10px;
+    color:white;
+    background:#273147;
+    font-weight:bold;
+}
+
+.action.attack{
+    background:linear-gradient(135deg,#ed673f,#982e3c);
+}
+
+.action:disabled{
+    opacity:.4;
+    cursor:not-allowed;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+}
+
+.item{
+    padding:13px;
+    border-radius:13px;
+    background:#151a25;
+    border:1px solid #353f55;
+}
+
+.preview{
+    height:155px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    border-radius:10px;
+    background:radial-gradient(circle,#374158,#10141c);
+}
+
+.shopSkin{
+    position:relative;
+    width:70px;
+    height:120px;
+}
+
+.shopHead{
+    position:absolute;
+    left:18px;
+    top:0;
+    width:35px;
+    height:35px;
+    border-radius:50%;
+    background:#d69a72;
+}
+
+.shopBody{
+    position:absolute;
+    left:8px;
+    top:35px;
+    width:55px;
+    height:75px;
+    border-radius:12px;
+    background:#486c9f;
+}
+
+.shopSkin.ranger .shopBody{
+    background:#315b3c;
+}
+
+.shopSkin.mage .shopBody{
+    background:#68479a;
+}
+
+.shopSkin.inferno .shopBody{
+    background:#b73527;
+}
+
+.shopSkin.knight .shopHead{
+    left:10px;
+    width:50px;
+    height:48px;
+    border-radius:11px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #030303,
+            #35363a,
+            #08090a
+        );
+
+    border:2px solid #c2a13e;
+}
+
+.shopSkin.knight .shopBody{
+    left:4px;
+    width:62px;
+    height:80px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #030303,
+            #951c2d 30%,
+            #c8a43e 50%,
+            #951c2d 70%,
+            #030303
+        );
+
+    border:2px solid #c2a13e;
+}
+
+.shopMask{
+    position:absolute;
+    z-index:5;
+    left:7px;
+    top:19px;
+    width:56px;
+    height:17px;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #030303 0 7px,
+            #6b5929 8px 10px
+        );
+
+    border-top:2px solid #c2a13e;
+    border-bottom:2px solid #8e7127;
+
+    transform:skewY(-7deg);
+}
+
+.price{
+    width:100%;
+    padding:11px;
+    margin-top:8px;
+}
+
+.inventory{
+    padding:12px;
+    margin:7px 0;
+    border-radius:9px;
+    background:#151a25;
+    border:1px solid #343e53;
+}
+
+.cheatBox{
+    max-width:600px;
+    padding:25px;
+    border-radius:15px;
+    background:#151a25;
+    border:1px solid #584367;
+}
+
+.input{
+    width:100%;
+    padding:13px;
+    color:white;
+    background:#080b11;
+    border:1px solid #47536a;
+    border-radius:9px;
+    outline:none;
+}
+
+.log{
+    text-align:center;
+    min-height:30px;
+    margin-top:10px;
+    color:#adb6c5;
+}
+
+.damage{
+    position:absolute;
+    z-index:30;
+    font-size:28px;
+    font-weight:900;
+    color:#ffd45b;
+    animation:damage .7s forwards;
+}
+
+@keyframes damage{
+    to{
+        opacity:0;
+        transform:translateY(-70px) scale(1.3);
+    }
+}
+
+.creator{
+    position:fixed;
+    left:10px;
+    bottom:6px;
+    z-index:200;
+    font-size:11px;
+    color:#727b8c;
+}
+
+@media(max-width:900px){
+
+    .sidebar{
+        width:120px;
+    }
+
+    .grid{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+    .scene{
+        padding:0 4%;
+    }
+}
+
+@media(max-width:600px){
+
+    .logo{
+        font-size:22px;
+    }
+
+    .sidebar{
+        width:105px;
+    }
+
+    .nav{
+        font-size:10px;
+    }
+
+    .grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .stats{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+
+    <div class="startBox">
+
+        <div class="logo">
+            DUNGEON <span>RUSH</span>
+        </div>
+
+        <p>
+            10 Level. 10 Gegner. Ein Dungeon.
+        </p>
+
+        <button
+            class="startButton"
+            onclick="startGame()">
+
+            START
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<div id="game">
+
+<div class="topbar">
+
+    <div class="logo">
+        DUNGEON <span>RUSH</span>
+    </div>
+
+    <div class="money">
+        RushMoney:
+        <b id="money">0</b>
+    </div>
+
+</div>
+
+
+<div class="layout">
+
+<aside class="sidebar">
+
+    <button class="nav" onclick="showPage('home')">
+        Start
+    </button>
+
+    <button class="nav" onclick="startDungeon()">
+        Spielen
+    </button>
+
+    <button class="nav" onclick="showPage('weapons')">
+        Waffen
+    </button>
+
+    <button class="nav" onclick="showPage('skins')">
+        Skins
+    </button>
+
+    <button class="nav" onclick="showPage('inventory')">
+        Inventar
+    </button>
+
+    <button class="nav" onclick="showPage('levels')">
+        Level
+    </button>
+
+    <button class="nav" onclick="showPage('cheats')">
+        Cheatcodes
+    </button>
+
+    <button class="nav" onclick="showPage('settings')">
+        Settings
+    </button>
+
+</aside>
+
+
+<main class="main">
+
+
+<section id="home" class="page active">
+
+    <div class="hero">
+
+        <div class="heroText">
+
+            <small>DER DUNGEON BEGINNT</small>
+
+            <h1>DUNGEON RUSH</h1>
+
+            <p>
+                Spiele als Wanderer Leon, kämpfe dich
+                durch 10 Level und verdiene RushMoney.
+            </p>
+
+            <button
+                class="play"
+                onclick="startDungeon()">
+
+                DUNGEON STARTEN
+
+            </button>
+
+        </div>
+
+
+        <div
+            id="homeCharacter"
+            class="fighter character">
+
+            <div class="hair"></div>
+            <div class="head"></div>
+            <div class="body"></div>
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+            <div class="leg left"></div>
+            <div class="leg right"></div>
+            <div class="sword"></div>
+
+        </div>
+
+    </div>
+
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <div class="statTitle">
+                Leben
+            </div>
+
+            <div
+                class="statNumber"
+                id="hpText">
+
+                100 / 100
+
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="statTitle">
+                Level
+            </div>
+
+            <div
+                class="statNumber"
+                id="levelText">
+
+                1
+
+            </div>
+
+        </div>
+
+
+        <div class="stat">
+
+            <div class="statTitle">
+                Angriff
+            </div>
+
+            <div
+                class="statNumber"
+                id="attackText">
+
+                30
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section id="fight" class="page">
+
+<div class="arena">
+
+    <div class="arenaTop">
+
+        <b>
+            Level
+            <span id="fightLevel">1</span>
+            / 10
+        </b>
+
+        <button
+            class="back"
+            onclick="showPage('home')">
+
+            Zurück
+
+        </button>
+
+    </div>
+
+
+    <div class="enemyInfo">
+
+        <div
+            class="enemyName"
+            id="enemyName">
+
+            Gegner
+
+        </div>
+
+        <div
+            class="enemyHP"
+            id="enemyHP">
+
+            100 / 100
+
+        </div>
+
+        <div class="enemyBar">
+
+            <div
+                class="enemyFill"
+                id="enemyFill"
+                style="width:100%">
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="scene">
+
+        <div
+            id="playerCharacter"
+            class="fighter character">
+
+            <div class="hair"></div>
+            <div class="head"></div>
+            <div class="body"></div>
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+            <div class="leg left"></div>
+            <div class="leg right"></div>
+            <div class="sword"></div>
+
+        </div>
+
+
+        <div
+            id="enemy"
+            class="fighter enemy">
+
+            <div class="head"></div>
+            <div class="enemyEyes"></div>
+            <div class="body"></div>
+            <div class="arm left"></div>
+            <div class="arm right"></div>
+            <div class="leg left"></div>
+            <div class="leg right"></div>
+
+        </div>
+
+    </div>
+
+
+    <div class="controls">
+
+        <button
+            id="attackButton"
+            class="action attack"
+            onclick="playerAttack()">
+
+            ANGREIFEN
+
+        </button>
+
+
+        <button
+            id="healButton"
+            class="action"
+            onclick="healPlayer()">
+
+            HEILEN
+
+        </button>
+
+    </div>
+
+
+    <div
+        class="log"
+        id="battleLog">
+
+        Bereit zum Kampf.
+
+    </div>
+
+</div>
+
+</section>
+
+
+<section id="weapons" class="page">
+
+    <button
+        class="back"
+        onclick="showPage('home')">
+
+        Zurück
+
+    </button>
+
+    <h1>Waffen-Shop</h1>
+
+    <div
+        id="weaponGrid"
+        class="grid">
+
+    </div>
+
+</section>
+
+
+<section id="skins" class="page">
+
+    <button
+        class="back"
+        onclick="showPage('home')">
+
+        Zurück
+
+    </button>
+
+    <h1>Skin-Shop</h1>
+
+    <div class="grid">
+
+
+        <div class="item">
+
+            <div class="preview">
+
+                <div class="shopSkin">
+
+                    <div class="shopHead"></div>
+                    <div class="shopBody"></div>
+
+                </div>
+
+            </div>
+
+            <b>Wanderer Leon</b>
+
+            <p>Start-Skin</p>
+
+            <button
+                class="price"
+                onclick="equipSkin('Wanderer Leon',0)">
+
+                AUSRÜSTEN
+
+            </button>
+
+        </div>
+
+
+        <div class="item">
+
+            <div class="preview">
+
+                <div class="shopSkin ranger">
+
+                    <div class="shopHead"></div>
+                    <div class="shopBody"></div>
+
+                </div>
+
+            </div>
+
+            <b>Waldläufer</b>
+
+            <p>
+                +40 Angriff
+            </p>
+
+            <button
+                class="price"
+                onclick="buySkin(
+                    'Waldläufer',
+                    250,
+                    40
+                )">
+
+                250 RushMoney
+
+            </button>
+
+        </div>
+
+
+        <div class="item">
+
+            <div class="preview">
+
+                <div class="shopSkin mage">
+
+                    <div class="shopHead"></div>
+                    <div class="shopBody"></div>
+
+                </div>
+
+            </div>
+
+            <b>Kristall-Magier</b>
+
+            <p>
+                +35 Angriff
+            </p>
+
+            <button
+                class="price"
+                onclick="buySkin(
+                    'Kristall-Magier',
+                    900,
+                    35
+                )">
+
+                900 RushMoney
+
+            </button>
+
+        </div>
+
+
+        <div class="item">
+
+            <div class="preview">
+
+                <div class="shopSkin inferno">
+
+                    <div class="shopHead"></div>
+                    <div class="shopBody"></div>
+
+                </div>
+
+            </div>
+
+            <b>Inferno-Krieger</b>
+
+            <p>
+                +65 Angriff
+            </p>
+
+            <button
+                class="price"
+                onclick="buySkin(
+                    'Inferno-Krieger',
+                    2500,
+                    65
+                )">
+
+                2500 RushMoney
+
+            </button>
+
+        </div>
+
+
+        <div class="item">
+
+            <div class="preview">
+
+                <div class="shopSkin knight">
+
+                    <div class="shopHead"></div>
+
+                    <div class="shopMask"></div>
+
+                    <div class="shopBody"></div>
+
+                </div>
+
+            </div>
+
+            <b>Schwarzer Ritter</b>
+
+            <p>
+                Schwarze Vollrüstung<br>
+                Rote und goldene Details<br>
+                1.000 Leben<br>
+                +120 Angriff
+            </p>
+
+            <button
+                class="price"
+                onclick="buySkin(
+                    'Schwarzer Ritter',
+                    5000,
+                    120
+                )">
+
+                5000 RushMoney
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section id="inventory" class="page">
+
+    <button
+        class="back"
+        onclick="showPage('home')">
+
+        Zurück
+
+    </button>
+
+    <h1>Inventar</h1>
+
+    <div id="inventoryList"></div>
+
+</section>
+
+
+<section id="levels" class="page">
+
+    <button
+        class="back"
+        onclick="showPage('home')">
+
+        Zurück
+
+    </button>
+
+    <h1>Dungeon-Level</h1>
+
+    <div id="levelList"></div>
+
+</section>
+
+
+<section id="cheats" class="page">
+
+    <button
+        class="back"
+        onclick="showPage('home')">
+
+        Zurück
+
+    </button>
+
+    <h1>Cheatcodes</h1>
+
+    <div class="cheatBox">
+
+        <h2>Creator Cheat</h2>
+
+        <p>
+            Cheatcode eingeben:
+        </p>
+
+        <input
+            id="cheatInput"
+            class="input"
+            placeholder="Cheatcode">
+
+        <button
+            class="price"
+            onclick="activateCheat()">
+
+            AKTIVIEREN
+
+        </button>
+
+        <p id="cheatStatus"></p>
+
+    </div>
+
+</section>
+
+
+<section id="settings" class="page">
+
+    <button
+        class="back"
+        onclick="showPage('home')">
+
+        Zurück
+
+    </button>
+
+    <h1>Settings</h1>
+
+    <div class="item">
+
+        <p>
+            Spielstand komplett zurücksetzen.
+        </p>
+
+        <button
+            class="price"
+            onclick="resetGame()">
+
+            ZURÜCKSETZEN
+
+        </button>
+
+    </div>
+
+</section>
+
+
+</main>
+</div>
+</div>
+
+
+<div class="creator">
+    Created By Cristian Mulé &amp; Yagmur Urfa
+</div>
+
+
+<script>
+
+const SAVE_KEY="DUNGEON_RUSH_SAVE";
+
+const DEFAULT_GAME={
+    money:0,
+    level:1,
+    hp:100,
+    maxHp:100,
+    attack:30,
+    skinBonus:0,
+    currentSkin:"Wanderer Leon",
+    ownedSkins:["Wanderer Leon"],
+    inventory:[
+        "Altes Schwert",
+        "Wanderer Leon"
+    ],
+    defeated:0
+};
+
+let saved=localStorage.getItem(SAVE_KEY);
+
+let game=saved
+    ? JSON.parse(saved)
+    : JSON.parse(JSON.stringify(DEFAULT_GAME));
+
+let enemy=null;
+let fighting=false;
+
+
+/* =========================
+   LEVEL
+========================= */
+
+const levels=[
+
+{
+    level:1,
+    name:"Hässlicher Kobold",
+    hp:100,
+    damage:15,
+    reward:100,
+    className:"kobold"
+},
+
+{
+    level:2,
+    name:"Bruder vom Hässlichen Kobold",
+    hp:125,
+    damage:25,
+    reward:200,
+    className:"kobold"
+},
+
+{
+    level:3,
+    name:"König Kobold",
+    hp:200,
+    damage:50,
+    reward:300,
+    className:"king"
+},
+
+{
+    level:4,
+    name:"Fußball Vampir",
+    hp:225,
+    damage:75,
+    reward:400,
+    className:"football"
+},
+
+{
+    level:5,
+    name:"Schatten Vampir",
+    hp:250,
+    damage:100,
+    reward:500,
+    className:"shadow"
+},
+
+{
+    level:6,
+    name:"Gift Schlange",
+    hp:300,
+    damage:125,
+    reward:600,
+    className:"snake"
+},
+
+{
+    level:7,
+    name:"Poyraz",
+    hp:400,
+    damage:150,
+    reward:700,
+    className:"carrot"
+},
+
+{
+    level:8,
+    name:"Sensenmann",
+    hp:450,
+    damage:200,
+    reward:800,
+    className:"reaper"
+},
+
+{
+    level:9,
+    name:"Baby Drache",
+    hp:500,
+    damage:250,
+    reward:900,
+    className:"babyDragon"
+},
+
+{
+    level:10,
+    name:"Dungeon Drache",
+    hp:1000,
+    damage:500,
+    reward:2000,
+    className:"dragon"
+}
+
+];
+
+
+/* =========================
+   START
+========================= */
+
+function startGame(){
+
+    document.getElementById(
+        "startScreen"
+    ).style.display="none";
+
+    document.getElementById(
+        "game"
+    ).style.display="block";
+
+    updateUI();
+}
+
+
+/* =========================
+   SEITEN
+========================= */
+
+function showPage(id){
+
+    document.querySelectorAll(
+        ".page"
+    ).forEach(p=>{
+        p.classList.remove("active");
+    });
+
+    document.getElementById(id)
+        .classList.add("active");
+
+    updateUI();
+}
+
+
+/* =========================
+   SKIN
+========================= */
+
+function getSkinClass(){
+
+    if(game.currentSkin==="Waldläufer")
+        return "ranger";
+
+    if(game.currentSkin==="Kristall-Magier")
+        return "mage";
+
+    if(game.currentSkin==="Inferno-Krieger")
+        return "inferno";
+
+    if(game.currentSkin==="Schwarzer Ritter")
+        return "blackKnight";
+
+    return "";
+}
+
+
+function applySkin(){
+
+    const skin=getSkinClass();
+
+    const player=
+        document.getElementById(
+            "playerCharacter"
+        );
+
+    const home=
+        document.getElementById(
+            "homeCharacter"
+        );
+
+    if(player)
+        player.className=
+            "fighter character "+skin;
+
+    if(home)
+        home.className=
+            "fighter character "+skin;
+}
+
+
+/* =========================
+   DUNGEON
+========================= */
+
+function startDungeon(){
+
+    if(game.level>10){
+
+        alert(
+            "Du hast Dungeon Rush geschafft!"
+        );
+
+        return;
+    }
+
+    const data=
+        levels[game.level-1];
+
+    enemy={
+        name:data.name,
+        maxHp:data.hp,
+        hp:data.hp,
+        damage:data.damage,
+        reward:data.reward,
+        className:data.className
+    };
+
+    fighting=false;
+
+    document.getElementById(
+        "fightLevel"
+    ).textContent=game.level;
+
+    document.getElementById(
+        "enemyName"
+    ).textContent=enemy.name;
+
+    document.getElementById(
+        "enemy"
+    ).className=
+        "fighter enemy "+
+        enemy.className;
+
+    document.getElementById(
+        "attackButton"
+    ).disabled=false;
+
+    document.getElementById(
+        "healButton"
+    ).disabled=false;
+
+    document.getElementById(
+        "battleLog"
+    ).textContent=
+        "Besiege "+
+        enemy.name+
+        " und erhalte "+
+        enemy.reward+
+        " RushMoney.";
+
+    updateEnemy();
+
+    applySkin();
+
+    showPage("fight");
+}
+
+
+/* =========================
+   SPIELER ANGRIFF
+========================= */
+
+function playerAttack(){
+
+    if(!enemy || fighting)
+        return;
+
+    fighting=true;
+
+    document.getElementById(
+        "attackButton"
+    ).disabled=true;
+
+    const player=
+        document.getElementById(
+            "playerCharacter"
+        );
+
+    player.classList.remove("attack");
+
+    void player.offsetWidth;
+
+    player.classList.add("attack");
+
+    const damage=
+        game.attack+
+        game.skinBonus+
+        Math.floor(
+            Math.random()*8
+        );
+
+    setTimeout(()=>{
+
+        enemy.hp=
+            Math.max(
+                0,
+                enemy.hp-damage
+            );
+
+        showDamage(
+            damage,
+            false
+        );
+
+        document.getElementById(
+            "enemy"
+        ).classList.add("hit");
+
+        updateEnemy();
+
+        document.getElementById(
+            "battleLog"
+        ).textContent=
+            "Leon verursacht "+
+            damage+
+            " Schaden.";
+
+        if(enemy.hp<=0){
+
+            winBattle();
+
+        }else{
+
+            setTimeout(
+                enemyAttack,
+                550
+            );
+        }
+
+    },300);
+}
+
+
+/* =========================
+   GEGNER ANGRIFF
+========================= */
+
+function enemyAttack(){
+
+    if(!enemy)
+        return;
+
+    const enemyElement=
+        document.getElementById("enemy");
+
+    enemyElement.classList.remove(
+        "enemyAttack"
+    );
+
+    void enemyElement.offsetWidth;
+
+    enemyElement.classList.add(
+        "enemyAttack"
+    );
+
+    const damage=
+        enemy.damage+
+        Math.floor(
+            Math.random()*6
+        );
+
+    setTimeout(()=>{
+
+        game.hp=
+            Math.max(
+                0,
+                game.hp-damage
+            );
+
+        showDamage(
+            damage,
+            true
+        );
+
+        updateUI();
+
+        document.getElementById(
+            "battleLog"
+        ).textContent=
+            enemy.name+
+            " greift an und verursacht "+
+            damage+
+            " Schaden.";
+
+        if(game.hp<=0){
+
+            game.hp=game.maxHp;
+
+            saveGame();
+
+            document.getElementById(
+                "battleLog"
+            ).textContent=
+                "Du wurdest besiegt. Versuch es erneut.";
+
+            setTimeout(
+                startDungeon,
+                1000
+            );
+
+        }else{
+
+            fighting=false;
+
+            document.getElementById(
+                "attackButton"
+            ).disabled=false;
+        }
+
+    },300);
+}
+
+
+/* =========================
+   HEILEN
+========================= */
+
+function healPlayer(){
+
+    if(
+        !enemy ||
+        fighting ||
+        game.hp>=game.maxHp
+    )
+        return;
+
+    fighting=true;
+
+    const amount=
+        Math.min(
+            40,
+            game.maxHp-game.hp
+        );
+
+    game.hp+=amount;
+
+    updateUI();
+
+    document.getElementById(
+        "battleLog"
+    ).textContent=
+        "Leon heilt "+
+        amount+
+        " Leben.";
+
+    setTimeout(
+        enemyAttack,
+        550
+    );
+}
+
+
+/* =========================
+   SIEG
+========================= */
+
+function winBattle(){
+
+    game.money+=enemy.reward;
+
+    game.defeated++;
+
+    game.inventory.push(
+        "Besiegt: "+enemy.name
+    );
+
+    if(game.level===10){
+
+        saveGame();
+
+        document.getElementById(
+            "attackButton"
+        ).disabled=true;
+
+        document.getElementById(
+            "healButton"
+        ).disabled=true;
+
+        document.getElementById(
+            "battleLog"
+        ).textContent=
+            "DUNGEON GESCHAFFT! +"+
+            enemy.reward+
+            " RushMoney";
+
+        setTimeout(()=>{
+
+            alert(
+                "Du hast alle 10 Level geschafft!"
+            );
+
+            showPage("home");
+
+        },1300);
+
+        return;
+    }
+
+    game.level++;
+
+    if(
+        game.currentSkin===
+        "Schwarzer Ritter"
+    ){
+
+        game.maxHp=1000;
+        game.hp=1000;
+
+    }else{
+
+        game.maxHp=
+            100+
+            (game.level-1)*8;
+
+        game.hp=game.maxHp;
+    }
+
+    saveGame();
+
+    document.getElementById(
+        "attackButton"
+    ).disabled=true;
+
+    document.getElementById(
+        "healButton"
+    ).disabled=true;
+
+    document.getElementById(
+        "battleLog"
+    ).textContent=
+        "SIEG! +"+
+        enemy.reward+
+        " RushMoney";
+
+    setTimeout(
+        startDungeon,
+        1300
+    );
+}
+
+
+/* =========================
+   ENEMY UI
+========================= */
+
+function updateEnemy(){
+
+    if(!enemy)
+        return;
+
+    document.getElementById(
+        "enemyHP"
+    ).textContent=
+        enemy.hp+
+        " / "+
+        enemy.maxHp;
+
+    document.getElementById(
+        "enemyFill"
+    ).style.width=
+        (enemy.hp/enemy.maxHp*100)+
+        "%";
+}
+
+
+/* =========================
+   SCHADEN
+========================= */
+
+function showDamage(
+    damage,
+    enemyDamage
+){
+
+    const element=
+        document.createElement("div");
+
+    element.className="damage";
+
+    element.textContent=
+        "-"+damage;
+
+    element.style.left=
+        enemyDamage
+        ? "30%"
+        : "65%";
+
+    element.style.top="45%";
+
+    document.querySelector(".arena")
+        .appendChild(element);
+
+    setTimeout(
+        ()=>element.remove(),
+        700
+    );
+}
+
+
+/* =========================
+   SKIN KAUFEN
+========================= */
+
+function equipSkin(
+    name,
+    bonus
+){
+
+    if(
+        !game.ownedSkins
+        .includes(name)
+    ){
+
+        alert(
+            "Dieser Skin gehört dir noch nicht."
+        );
+
+        return;
+    }
+
+    game.currentSkin=name;
+
+    game.skinBonus=bonus;
+
+    if(
+        name===
+        "Schwarzer Ritter"
+    ){
+
+        game.maxHp=1000;
+        game.hp=1000;
+
+    }else{
+
+        game.maxHp=100;
+        game.hp=100;
+    }
+
+    applySkin();
+
+    saveGame();
+
+    alert(
+        name+
+        " wurde ausgerüstet."
+    );
+}
+
+
+function buySkin(
+    name,
+    price,
+    bonus
+){
+
+    if(
+        game.ownedSkins
+        .includes(name)
+    ){
+
+        equipSkin(
+            name,
+            bonus
+        );
+
+        return;
+    }
+
+    if(game.money<price){
+
+        alert(
+            "Du hast nicht genug RushMoney."
+        );
+
+        return;
+    }
+
+    game.money-=price;
+
+    game.ownedSkins.push(name);
+
+    game.inventory.push(
+        "Skin: "+name
+    );
+
+    game.currentSkin=name;
+
+    game.skinBonus=bonus;
+
+    if(
+        name===
+        "Schwarzer Ritter"
+    ){
+
+        game.maxHp=1000;
+        game.hp=1000;
+    }
+
+    applySkin();
+
+    saveGame();
+
+    alert(
+        name+
+        " gekauft und ausgerüstet."
+    );
+}
+
+
+/* =========================
+   WAFFEN
+========================= */
+
+const weapons=[
+
+    ["Rustblade",100,5],
+    ["Frost Edge",300,12],
+    ["Shadow Fang",800,28],
+    ["Inferno Blade",1200,40],
+    ["Gold Reaper",1800,55],
+    ["Dragon Slayer",2500,70],
+    ["Void Cutter",3500,85],
+    ["Rift Destroyer",5000,100]
+
+];
+
+
+function createWeaponShop(){
+
+    const grid=
+        document.getElementById(
+            "weaponGrid"
+        );
+
+    weapons.forEach(w=>{
+
+        const item=
+            document.createElement("div");
+
+        item.className="item";
+
+        item.innerHTML=`
+
+            <div class="preview">
+
+                <div style="
+                    width:12px;
+                    height:90px;
+                    background:
+                    linear-gradient(
+                        90deg,
+                        #555,
+                        #fff,
+                        #555
+                    );
+                    transform:rotate(35deg);
+                "></div>
+
+            </div>
+
+            <b>${w[0]}</b>
+
+            <p>
+                +${w[2]} Angriff
+            </p>
+
+            <button class="price">
+                ${w[1]} RushMoney
+            </button>
+        `;
+
+        item.querySelector(
+            "button"
+        ).onclick=()=>{
+
+            if(game.money<w[1]){
+
+                alert(
+                    "Nicht genug RushMoney."
+                );
+
+                return;
+            }
+
+            game.money-=w[1];
+
+            game.attack+=w[2];
+
+            game.inventory.push(
+                "Waffe: "+w[0]
+            );
+
+            saveGame();
+        };
+
+        grid.appendChild(item);
+
+    });
+}
+
+
+/* =========================
+   LEVEL-LISTE
+========================= */
+
+function createLevelList(){
+
+    const list=
+        document.getElementById(
+            "levelList"
+        );
+
+    list.innerHTML="";
+
+    levels.forEach(data=>{
+
+        const item=
+            document.createElement("div");
+
+        item.className="inventory";
+
+        const unlocked=
+            game.level>=data.level;
+
+        const defeated=
+            game.defeated>=data.level;
+
+        item.innerHTML=`
+
+            <b>
+                Level ${data.level}
+                — ${data.name}
+            </b>
+
+            <br>
+
+            Leben:
+            ${data.hp}
+
+            <br>
+
+            Schaden:
+            ${data.damage}
+
+            <br>
+
+            Belohnung:
+            ${data.reward} RushMoney
+
+            <br>
+
+            Status:
+            ${
+                defeated
+                ? "Besiegt"
+                : unlocked
+                ? "Bereit"
+                : "Gesperrt"
+            }
+        `;
+
+        list.appendChild(item);
+
+    });
+}
+
+
+/* =========================
+   INVENTAR
+========================= */
+
+function updateInventory(){
+
+    const list=
+        document.getElementById(
+            "inventoryList"
+        );
+
+    list.innerHTML="";
+
+    const current=
+        document.createElement("div");
+
+    current.className="inventory";
+
+    current.innerHTML=
+        "<b>Ausgerüsteter Skin:</b> "+
+        game.currentSkin;
+
+    list.appendChild(current);
+
+    game.inventory.forEach(item=>{
+
+        const div=
+            document.createElement("div");
+
+        div.className="inventory";
+
+        div.textContent=item;
+
+        list.appendChild(div);
+
+    });
+}
+
+
+/* =========================
+   CHEAT
+========================= */
+
+function activateCheat(){
+
+    const input=
+        document.getElementById(
+            "cheatInput"
+        )
+        .value
+        .trim()
+        .toLowerCase();
+
+    const status=
+        document.getElementById(
+            "cheatStatus"
+        );
+
+    if(
+        input===
+        "thecreatorsofdungeonrush"
+    ){
+
+        game.money+=5000;
+
+        game.attack+=100;
+
+        if(
+            !game.ownedSkins
+            .includes(
+                "Schwarzer Ritter"
+            )
+        ){
+
+            game.ownedSkins.push(
+                "Schwarzer Ritter"
+            );
+        }
+
+        game.currentSkin=
+            "Schwarzer Ritter";
+
+        game.skinBonus=120;
+
+        game.maxHp=1000;
+
+        game.hp=1000;
+
+        game.inventory.push(
+            "Schwarzer Ritter"
+        );
+
+        saveGame();
+
+        updateUI();
+
+        status.textContent=
+            "CHEAT AKTIVIERT — 5000 RushMoney + Schwarzer Ritter + 1000 Leben";
+
+        document.getElementById(
+            "cheatInput"
+        ).value="";
+
+    }else{
+
+        status.textContent=
+            "Falscher Cheatcode.";
+    }
+}
+
+
+/* =========================
+   UI
+========================= */
+
+function updateUI(){
+
+    document.getElementById(
+        "money"
+    ).textContent=
+        game.money;
+
+    document.getElementById(
+        "levelText"
+    ).textContent=
+        Math.min(game.level,10);
+
+    document.getElementById(
+        "attackText"
+    ).textContent=
+        game.attack+
+        game.skinBonus;
+
+    document.getElementById(
+        "hpText"
+    ).textContent=
+        game.hp+
+        " / "+
+        game.maxHp;
+
+    updateInventory();
+
+    createLevelList();
+
+    applySkin();
+}
+
+
+function saveGame(){
+
+    localStorage.setItem(
+        SAVE_KEY,
+        JSON.stringify(game)
+    );
+
+    updateUI();
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+function resetGame(){
+
+    if(
+        confirm(
+            "Spielstand wirklich komplett zurücksetzen?"
+        )
+    ){
+
+        localStorage.removeItem(
+            SAVE_KEY
+        );
+
+        location.reload();
+    }
+}
+
+
+/* =========================
+   START
+========================= */
+
+createWeaponShop();
+
+createLevelList();
+
+updateUI();
+
+</script>
+
+</body>
+</html>
